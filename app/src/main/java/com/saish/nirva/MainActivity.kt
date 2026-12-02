@@ -24,6 +24,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,23 +44,16 @@ class MainActivity : ComponentActivity() {
 data class ChatMessage(val text:String,val isUser:Boolean)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ChatScreen() {
+fun ChatScreen(
+    chatViewModel: ChatViewModel= viewModel()
+) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     var message by remember { mutableStateOf("") }
 
 
 
-    var messages by remember {
-        mutableStateOf(
-            listOf(
-                ChatMessage(
-                    text = "Hello ! I'm your Dandeli assistant",
-                    isUser=false
-                )
-            )
-        )
-    }
+    val messages by chatViewModel.messages.collectAsStateWithLifecycle()
     val listState=rememberLazyListState()
     LaunchedEffect(messages.size) { //runs whenever the mesage size changes
         if(messages.isNotEmpty()){
@@ -87,15 +84,7 @@ fun ChatScreen() {
                             if (message.isNotBlank()) {
                                 val question = message.trim()
 
-                                messages = messages + ChatMessage(
-                                    text=question,
-                                    isUser=true
-                                )
-                                messages = messages +
-                                        ChatMessage(
-                                            text="That's a great question! I'm still learing",
-                                            isUser = false
-                                        )
+                               chatViewModel.sendMessage(question)
 
                                 message = ""
                                 keyboardController?.hide()
@@ -115,15 +104,7 @@ fun ChatScreen() {
                         if (message.isNotBlank()) {
                             val question = message.trim()
 
-                            messages = messages + ChatMessage(
-                                text = question,
-                                isUser = true
-                            )
-
-                            messages = messages + ChatMessage(
-                                text = "That's a great question! I'm still learning.",
-                                isUser = false
-                            )
+                            chatViewModel.sendMessage(question)
 
                             message = ""
 
