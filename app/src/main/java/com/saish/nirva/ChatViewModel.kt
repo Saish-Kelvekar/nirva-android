@@ -28,11 +28,16 @@ class ChatViewModel(application: Application): AndroidViewModel(application){
         )
 
         val retrievedFacts = BM25Retriever.retrieve(question, facts)
-        val response=if(retrievedFacts.isEmpty()){
-            "No relevant facts found."
-        }else{
-            retrievedFacts.joinToString(separator="\n\n"){
-                it.fact
+        val response = if (retrievedFacts.isEmpty()) {
+            "I don't have enough verified information to answer that question."
+        } else {
+            val modelMessages = PromptBuilder.buildMessages(
+                question = question.trim(),
+                facts = retrievedFacts
+            )
+
+            modelMessages.joinToString(separator = "\n\n") {
+                "${it.role.uppercase()}:\n${it.content}"
             }
         }
 
