@@ -15,6 +15,7 @@ object FactLoader {
             .use{it.readText()}
 
         val listType=object:TypeToken<List<Fact>>(){}.type
-        return Gson().fromJson(jsonString,listType)
+        val facts:List<Fact> =Gson().fromJson(jsonString,listType)
+        return facts.filter{it.status=="verified"}
     }
 }

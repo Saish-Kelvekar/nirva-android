@@ -1,12 +1,14 @@
 package com.saish.nirva
-import android.view.View
-import androidx.lifecycle.ViewModel
+
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import  android.app.Application
+import  androidx.lifecycle.AndroidViewModel
 
+class ChatViewModel(application: Application): AndroidViewModel(application){
+    private val facts= FactLoader.loadFacts(application)
 
-class ChatViewModel: ViewModel() {
     private  val _messages= MutableStateFlow(
         listOf(
             ChatMessage(
@@ -25,8 +27,17 @@ class ChatViewModel: ViewModel() {
             isUser = true
         )
 
-        _messages.value+= ChatMessage(
-            text="Thats a great question",
+        val retrievedFacts = BM25Retriever.retrieve(question, facts)
+        val response=if(retrievedFacts.isEmpty()){
+            "No relevant facts found."
+        }else{
+            retrievedFacts.joinToString(separator="\n\n"){
+                it.fact
+            }
+        }
+
+        _messages.value += ChatMessage(
+            text = response,
             isUser = false
         )
     }
