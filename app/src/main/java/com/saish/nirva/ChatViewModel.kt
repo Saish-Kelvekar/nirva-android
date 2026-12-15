@@ -1,5 +1,5 @@
 package com.saish.nirva
-
+import android.os.SystemClock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -65,15 +65,33 @@ class ChatViewModel(application: Application): AndroidViewModel(application){
 
         viewModelScope.launch {
             try {
+                val retrievalStart = SystemClock.elapsedRealtime()
                 val retrievedFacts= BM25Retriever.retrieve(
                     trimmedQuestion,facts
                 )
+                Log.d(
+                    "NIRVA_PERF",
+                    "Retrieval: ${SystemClock.elapsedRealtime() - retrievalStart} ms"
+                )
+
+                Log.d("NIRVA_PERF", "Retrieved facts: ${retrievedFacts.size}")
+
 
                 val response=if(retrievedFacts.isEmpty()){
                     "I don't have enough verified information to answer that question."
                 }else{
+                    val promptStart = SystemClock.elapsedRealtime()
                     val systemPrompt= PromptBuilder.buildSystemPrompt(
                         retrievedFacts
+                    )
+                    Log.d(
+                        "NIRVA_PERF",
+                        "Augmentation: ${SystemClock.elapsedRealtime() - promptStart} ms"
+                    )
+
+                    Log.d(
+                        "NIRVA_PERF",
+                        "System prompt characters: ${systemPrompt.length}"
                     )
 
                     localModelEngine.generate(

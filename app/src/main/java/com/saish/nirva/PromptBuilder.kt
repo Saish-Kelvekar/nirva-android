@@ -26,13 +26,8 @@ object PromptBuilder {
 
 
     private fun buildEvidence(facts: List<Fact>): String {
-        return facts.joinToString(separator = "\n\n") { fact ->
-            """
-        Fact ID: ${fact.id}
-        Fact: ${fact.fact}
-        Source: ${fact.source}
-        Source URL: ${fact.source_url}
-        """.trimIndent()
+        return facts.joinToString(separator = "\n") { fact ->
+            "[${fact.id}] ${fact.fact}"
         }
     }
 

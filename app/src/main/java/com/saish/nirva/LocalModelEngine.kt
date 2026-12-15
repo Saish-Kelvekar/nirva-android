@@ -1,5 +1,6 @@
 package com.saish.nirva
-
+import android.os.SystemClock
+import android.util.Log
 import android.content.Context
 import com.arm.aichat.AiChat
 import com.arm.aichat.InferenceEngine
@@ -44,16 +45,58 @@ class LocalModelEngine(context: Context) {
     }
 
     suspend fun generate(
-        systemPrompt:String,question:String
-    ):String{
+        systemPrompt: String,
+        question: String
+    ): String {
+
+        val startTime = SystemClock.elapsedRealtime()
+
         engine.setSystemPrompt(systemPrompt)
 
-        val  response=StringBuilder()
+        val systemPromptEnd = SystemClock.elapsedRealtime()
+
+        Log.d(
+            "NIRVA_PERF",
+            "System prompt processing: ${systemPromptEnd - startTime} ms"
+        )
+
+        val response = StringBuilder()
+        var firstChunkTime: Long? = null
+        var chunkCount = 0
+
         engine.sendUserPrompt(
-            message=question, predictLength =200
-        ).collect{
-            chunk-> response.append(chunk)
+            message = question,
+            predictLength = 200
+        ).collect { chunk ->
+
+            if (chunk.isNotEmpty()) {
+                if (firstChunkTime == null) {
+                    firstChunkTime = SystemClock.elapsedRealtime()
+
+                    Log.d(
+                        "NIRVA_PERF",
+                        "Time to first chunk: ${firstChunkTime!! - startTime} ms"
+                    )
+                }
+
+                chunkCount++
+                response.append(chunk)
+            }
         }
+
+        val endTime = SystemClock.elapsedRealtime()
+
+        Log.d(
+            "NIRVA_PERF",
+            "User prompt and generation: ${endTime - systemPromptEnd} ms"
+        )
+
+        Log.d(
+            "NIRVA_PERF",
+            "Total inference: ${endTime - startTime} ms"
+        )
+
+        Log.d("NIRVA_PERF", "Response chunks: $chunkCount")
 
         return response.toString()
     }
