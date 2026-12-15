@@ -14,3 +14,14 @@
 .cxx
 local.properties
 .idea/
+# Module build outputs
+**/build/
+
+# Native build caches
+**/.cxx/
+
+# Local runtime logs
+/nirva_runtime_log.txt
+
+# Local model weights
+*.gguf

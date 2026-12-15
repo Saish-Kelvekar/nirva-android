@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -67,12 +68,16 @@ fun ChatScreen(
 
 
     val messages by chatViewModel.messages.collectAsStateWithLifecycle()
+    val isModelReady by chatViewModel.isModelReady.collectAsStateWithLifecycle()
+
+    val isGenerating by chatViewModel.isGenerating.collectAsStateWithLifecycle()
     val listState=rememberLazyListState()
     LaunchedEffect(messages.size) { //runs whenever the mesage size changes
         if(messages.isNotEmpty()){
             listState.animateScrollToItem(messages.size-1)
         }
     }
+
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -82,6 +87,13 @@ fun ChatScreen(
             )
         },
         bottomBar = {
+            Column {
+                if (!isModelReady) {
+                    Text(text = "Loading NIRVA model...", modifier = Modifier.padding(8.dp))
+                } else if (isGenerating) {
+                    Text(text = "NIRVA is thinking...", modifier = Modifier.padding(8.dp))
+                }
+
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -94,7 +106,7 @@ fun ChatScreen(
                     ),
                     keyboardActions = KeyboardActions(
                         onSend = {
-                            if (message.isNotBlank()) {
+                            if (isModelReady && !isGenerating && message.isNotBlank()) {
                                 val question = message.trim()
 
                                chatViewModel.sendMessage(question)
@@ -113,6 +125,7 @@ fun ChatScreen(
                 )
 
                 Button(
+                    enabled = isModelReady && !isGenerating && message.isNotBlank(),
                     onClick = {
                         if (message.isNotBlank()) {
                             val question = message.trim()
@@ -131,6 +144,7 @@ fun ChatScreen(
                 ) {
                     Text("Send")
                 }
+            }
             }
         }
     ) { innerPadding ->

@@ -5,10 +5,25 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import  android.app.Application
 import  androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import android.util.Log
 
 class ChatViewModel(application: Application): AndroidViewModel(application){
     private val facts= FactLoader.loadFacts(application)
+    private val localModelEngine = LocalModelEngine(application)
 
+
+    private val _isModelReady = MutableStateFlow(false)
+
+    val isModelReady: StateFlow<Boolean> =
+        _isModelReady.asStateFlow()
+
+    private val _isGenerating = MutableStateFlow(false)
+
+    val isGenerating: StateFlow<Boolean> =
+        _isGenerating.asStateFlow()
     private  val _messages= MutableStateFlow(
         listOf(
             ChatMessage(
@@ -18,33 +33,72 @@ class ChatViewModel(application: Application): AndroidViewModel(application){
         )
     )
     val messages: StateFlow<List<ChatMessage>> = _messages.asStateFlow()
+    init {
+        viewModelScope.launch {
+            try {
+                Log.d("NIRVA_MODEL", "Loading model...")
 
+                localModelEngine.loadModel()
+                _isModelReady.value = true
+
+                Log.d("NIRVA_MODEL", "Model loaded successfully")
+
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("NIRVA_MODEL", "Model loading failed", e)
+            }
+        }
+    }
     fun sendMessage(question:String){
         if(question.isBlank())return
+        if (!_isModelReady.value) return
 
+        if (_isGenerating.value) return
+
+        val trimmedQuestion=question.trim()
+        _isGenerating.value=true
         _messages.value+=ChatMessage(
-            text=question.trim(),
+            text=trimmedQuestion,
             isUser = true
         )
 
-        val retrievedFacts = BM25Retriever.retrieve(question, facts)
-        val response = if (retrievedFacts.isEmpty()) {
-            "I don't have enough verified information to answer that question."
-        } else {
-            val modelMessages = PromptBuilder.buildMessages(
-                question = question.trim(),
-                facts = retrievedFacts
-            )
+        viewModelScope.launch {
+            try {
+                val retrievedFacts= BM25Retriever.retrieve(
+                    trimmedQuestion,facts
+                )
 
-            modelMessages.joinToString(separator = "\n\n") {
-                "${it.role.uppercase()}:\n${it.content}"
+                val response=if(retrievedFacts.isEmpty()){
+                    "I don't have enough verified information to answer that question."
+                }else{
+                    val systemPrompt= PromptBuilder.buildSystemPrompt(
+                        retrievedFacts
+                    )
+
+                    localModelEngine.generate(
+                        systemPrompt=systemPrompt,
+                        question=trimmedQuestion
+                    )
+
+
+                }
+                _messages.value+= ChatMessage(
+                        text = response.ifBlank {
+                            "I couldnt generate a response"
+                        },
+                isUser = false
+                )
+            }catch (e: Exception){
+                Log.e("NIRVA_MODEL","Generation Failed",e)
+                _messages.value += ChatMessage(
+                    text = "Something went wrong while generating the response.",
+                    isUser = false
+                )
+            } finally {
+                _isGenerating.value = false
             }
         }
-
-        _messages.value += ChatMessage(
-            text = response,
-            isUser = false
-        )
     }
 }
 

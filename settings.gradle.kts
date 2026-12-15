@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Nirva"
 include(":app")
+include(":llama")
