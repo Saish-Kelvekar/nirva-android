@@ -46,7 +46,8 @@ class LocalModelEngine(context: Context) {
 
     suspend fun generate(
         systemPrompt: String,
-        question: String
+        question: String,
+        onChunk: (String) -> Unit = {}
     ): String {
 
         val startTime = SystemClock.elapsedRealtime()
@@ -81,6 +82,7 @@ class LocalModelEngine(context: Context) {
 
                 chunkCount++
                 response.append(chunk)
+                onChunk(chunk)
             }
         }
 

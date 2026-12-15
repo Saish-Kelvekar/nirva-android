@@ -66,8 +66,9 @@ class ChatViewModel(application: Application): AndroidViewModel(application){
         viewModelScope.launch {
             try {
                 val retrievalStart = SystemClock.elapsedRealtime()
-                val retrievedFacts= BM25Retriever.retrieve(
-                    trimmedQuestion,facts
+
+                val retrievedFacts = BM25Retriever.retrieve(
+                    trimmedQuestion, facts
                 )
                 Log.d(
                     "NIRVA_PERF",
@@ -77,11 +78,14 @@ class ChatViewModel(application: Application): AndroidViewModel(application){
                 Log.d("NIRVA_PERF", "Retrieved facts: ${retrievedFacts.size}")
 
 
-                val response=if(retrievedFacts.isEmpty()){
-                    "I don't have enough verified information to answer that question."
-                }else{
+                if (retrievedFacts.isEmpty()) {
+                    _messages.value += ChatMessage(
+                        text = "I don't have enough verified information to answer that question.",
+                        isUser = false
+                    )
+                } else {
                     val promptStart = SystemClock.elapsedRealtime()
-                    val systemPrompt= PromptBuilder.buildSystemPrompt(
+                    val systemPrompt = PromptBuilder.buildSystemPrompt(
                         retrievedFacts
                     )
                     Log.d(
@@ -94,21 +98,43 @@ class ChatViewModel(application: Application): AndroidViewModel(application){
                         "System prompt characters: ${systemPrompt.length}"
                     )
 
-                    localModelEngine.generate(
-                        systemPrompt=systemPrompt,
-                        question=trimmedQuestion
+                    val responseIndex = _messages.value.size
+
+                    _messages.value += ChatMessage(
+                        text = "",
+                        isUser = false
                     )
 
+                    val response = localModelEngine.generate(
+                        systemPrompt = systemPrompt,
+                        question = trimmedQuestion,
+                        onChunk = { chunk ->
+                            val updatedMessages = _messages.value.toMutableList()
+                            val currentMessage = updatedMessages[responseIndex]
 
+                            updatedMessages[responseIndex] = currentMessage.copy(
+                                text = currentMessage.text + chunk
+                            )
+
+                            _messages.value = updatedMessages
+                        }
+                    )
+
+                    if (response.isBlank()) {
+                        val updatedMessages = _messages.value.toMutableList()
+
+                        updatedMessages[responseIndex] = ChatMessage(
+                            text = "I couldn't generate a response.",
+                            isUser = false
+                        )
+
+                        _messages.value = updatedMessages
+                    }
                 }
-                _messages.value+= ChatMessage(
-                        text = response.ifBlank {
-                            "I couldnt generate a response"
-                        },
-                isUser = false
-                )
-            }catch (e: Exception){
-                Log.e("NIRVA_MODEL","Generation Failed",e)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("NIRVA_MODEL", "Generation failed", e)
                 _messages.value += ChatMessage(
                     text = "Something went wrong while generating the response.",
                     isUser = false
