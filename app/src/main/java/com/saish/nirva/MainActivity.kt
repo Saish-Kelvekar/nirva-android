@@ -136,6 +136,7 @@ fun ChatScreen(
     val isModelReady by chatViewModel.isModelReady.collectAsStateWithLifecycle()
 
     val isGenerating by chatViewModel.isGenerating.collectAsStateWithLifecycle()
+    val modelError by chatViewModel.modelError.collectAsStateWithLifecycle()
     val listState=rememberLazyListState()
     var followLatest by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
     val scrollObserver = remember(listState) {
@@ -170,6 +171,7 @@ fun ChatScreen(
             Column(Modifier.background(ink).navigationBarsPadding().imePadding().padding(horizontal = 16.dp, vertical = 10.dp)) {
                 HorizontalDivider(color = rule)
                 val status = when {
+                    modelError != null -> modelError.orEmpty()
                     !isModelReady -> "Loading NIRVA model..."
                     isGenerating -> "NIRVA is thinking..."
                     else -> "Ready"

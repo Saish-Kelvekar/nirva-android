@@ -20,10 +20,17 @@ class ChatViewModel(application: Application): AndroidViewModel(application){
     val isModelReady: StateFlow<Boolean> =
         _isModelReady.asStateFlow()
 
+    private val _modelError = MutableStateFlow<String?>(null)
+
+    val modelError: StateFlow<String?> =
+        _modelError.asStateFlow()
     private val _isGenerating = MutableStateFlow(false)
 
     val isGenerating: StateFlow<Boolean> =
         _isGenerating.asStateFlow()
+
+
+
     private  val _messages= MutableStateFlow(
         listOf(
             ChatMessage(
@@ -47,6 +54,10 @@ class ChatViewModel(application: Application): AndroidViewModel(application){
                 throw e
             } catch (e: Exception) {
                 Log.e("NIRVA_MODEL", "Model loading failed", e)
+
+                _isModelReady.value = false
+                _modelError.value =
+                    "Unable to load the local AI model. Please restart NIRVA."
             }
         }
     }
@@ -64,6 +75,7 @@ class ChatViewModel(application: Application): AndroidViewModel(application){
         )
 
         viewModelScope.launch {
+            var responseIndex: Int? = null
             try {
                 val retrievalStart = SystemClock.elapsedRealtime()
 
@@ -98,7 +110,8 @@ class ChatViewModel(application: Application): AndroidViewModel(application){
                         "System prompt characters: ${systemPrompt.length}"
                     )
 
-                    val responseIndex = _messages.value.size
+                    val index = _messages.value.size
+                    responseIndex = index
 
                     _messages.value += ChatMessage(
                         text = "",
@@ -110,9 +123,9 @@ class ChatViewModel(application: Application): AndroidViewModel(application){
                         question = trimmedQuestion,
                         onChunk = { chunk ->
                             val updatedMessages = _messages.value.toMutableList()
-                            val currentMessage = updatedMessages[responseIndex]
+                            val currentMessage = updatedMessages[index]
 
-                            updatedMessages[responseIndex] = currentMessage.copy(
+                            updatedMessages[index] = currentMessage.copy(
                                 text = currentMessage.text + chunk
                             )
 
@@ -123,7 +136,7 @@ class ChatViewModel(application: Application): AndroidViewModel(application){
                     if (response.isBlank()) {
                         val updatedMessages = _messages.value.toMutableList()
 
-                        updatedMessages[responseIndex] = ChatMessage(
+                        updatedMessages[index] = ChatMessage(
                             text = "I couldn't generate a response.",
                             isUser = false
                         )
@@ -135,10 +148,24 @@ class ChatViewModel(application: Application): AndroidViewModel(application){
                 throw e
             } catch (e: Exception) {
                 Log.e("NIRVA_MODEL", "Generation failed", e)
-                _messages.value += ChatMessage(
-                    text = "Something went wrong while generating the response.",
+
+                val errorMessage = ChatMessage(
+                    text = "Unable to complete the response. Please restart NIRVA.",
                     isUser = false
                 )
+
+                val index = responseIndex
+
+                if (index != null) {
+                    val updatedMessages = _messages.value.toMutableList()
+                    updatedMessages[index] = errorMessage
+                    _messages.value = updatedMessages
+                } else {
+                    _messages.value += errorMessage
+                }
+
+                _isModelReady.value = false
+                _modelError.value = "Generation failed. Please restart NIRVA."
             } finally {
                 _isGenerating.value = false
             }
