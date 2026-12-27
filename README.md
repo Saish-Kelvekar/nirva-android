@@ -1,4 +1,4 @@
-\# NIRVA — Offline AI Field Guide
+# NIRVA — Offline AI Field Guide
 
 
 
@@ -10,31 +10,31 @@ The application performs knowledge retrieval and language model inference direct
 
 
 
-\## Features
+## Features
 
 
 
-\- Fully offline, on-device AI inference.
+- Fully offline, on-device AI inference.
 
-\- Domain-specific fine-tuned language model.
+- Domain-specific fine-tuned language model.
 
-\- BM25-based knowledge retrieval.
+- BM25-based knowledge retrieval.
 
-\- Grounded prompt construction using verified local facts.
+- Grounded prompt construction using verified local facts.
 
-\- Real-time response streaming.
+- Real-time response streaming.
 
-\- Automatic chat scrolling.
+- Automatic chat scrolling.
 
-\- Minimalist dark-themed Jetpack Compose interface.
+- Minimalist dark-themed Jetpack Compose interface.
 
-\- Model readiness and generation status indicators.
+- Model readiness and generation status indicators.
 
-\- Basic model-loading and generation error handling.
+- Basic model-loading and generation error handling.
 
 
 
-\## Technology Stack
+## Technology Stack
 
 
 
@@ -74,7 +74,7 @@ The application performs knowledge retrieval and language model inference direct
 
 
 
-\## System Architecture
+## System Architecture
 
 
 
@@ -112,7 +112,7 @@ flowchart TD
 
 
 
-\## Retrieval-Augmented Generation
+## Retrieval-Augmented Generation
 
 
 
@@ -120,17 +120,17 @@ NIRVA implements a lightweight lexical RAG pipeline entirely in Kotlin.
 
 
 
-1\. The user submits a question.
+1. The user submits a question.
 
-2\. The question is tokenized and expanded using predefined query terms.
+2. The question is tokenized and expanded using predefined query terms.
 
-3\. BM25 ranks relevant facts from the local knowledge base.
+3. BM25 ranks relevant facts from the local knowledge base.
 
-4\. The highest-ranked facts are incorporated into a grounded system prompt.
+4. The highest-ranked facts are incorporated into a grounded system prompt.
 
-5\. The prompt and user question are passed to the local inference engine.
+5. The prompt and user question are passed to the local inference engine.
 
-6\. Generated text is streamed back to the Compose interface.
+6. Generated text is streamed back to the Compose interface.
 
 
 
@@ -138,7 +138,7 @@ The retrieval pipeline does not require embeddings, vector databases or external
 
 
 
-\## Model Development
+## Model Development
 
 The model training, dataset preparation, evaluation and
 quantization pipeline is maintained in a separate repository:
@@ -153,23 +153,23 @@ The model development workflow included:
 
 
 
-\- Collection and verification of domain-specific facts.
+- Collection and verification of domain-specific facts.
 
-\- Preparation of instruction-tuning examples.
+- Preparation of instruction-tuning examples.
 
-\- Behaviour-oriented training examples.
+- Behaviour-oriented training examples.
 
-\- Fine-tuning experiments.
+- Fine-tuning experiments.
 
-\- Automated evaluation and blinded human review.
+- Automated evaluation and blinded human review.
 
-\- Adapter merging.
+- Adapter merging.
 
-\- GGUF conversion and quantization.
+- GGUF conversion and quantization.
 
-\- Local inference verification.
+- Local inference verification.
 
-\- Android deployment.
+- Android deployment.
 
 
 
@@ -177,7 +177,7 @@ The selected deployment model uses Q4\_K\_M quantization and occupies approximat
 
 
 
-\## Performance Optimization
+## Performance Optimization
 
 
 
@@ -207,7 +207,7 @@ These measurements represent a single-question benchmark on the development Andr
 
 
 
-\## Project Structure
+## Project Structure
 
 
 
@@ -259,27 +259,27 @@ nirva-android/
 
 
 
-\## Build Requirements
+## Build Requirements
 
 
 
-\- Android Studio.
+- Android Studio.
 
-\- JDK 17 or a compatible Gradle runtime.
+- JDK 17 or a compatible Gradle runtime.
 
-\- Android SDK 37.
+- Android SDK 37.
 
-\- Android NDK 29.0.13113456.
+- Android NDK 29.0.13113456.
 
-\- CMake 3.31.6.
+- CMake 3.31.6.
 
-\- ARM64 Android device running Android 13 or later.
+- ARM64 Android device running Android 13 or later.
 
-\- Sufficient storage and memory for local model inference.
+- Sufficient storage and memory for local model inference.
 
 
 
-\## Getting Started
+## Getting Started
 
 
 
@@ -313,7 +313,7 @@ gradlew.bat :app:installDebug
 
 
 
-\### Model Provisioning
+### Model Provisioning
 
 
 
@@ -357,7 +357,7 @@ After provisioning, the application can operate entirely offline.
 
 
 
-\## Testing
+## Testing
 
 
 
@@ -365,89 +365,88 @@ Manual testing on a physical Android device covered:
 
 
 
-\- Model initialization.
+- Model initialization.
 
-\- Knowledge retrieval and grounded generation.
+- Knowledge retrieval and grounded generation.
 
-\- Real-time response streaming.
+- Real-time response streaming.
 
-\- Consecutive questions.
+- Consecutive questions.
 
-\- Keyboard and system bar handling.
+- Keyboard and system bar handling.
 
-\- Chat auto-scrolling.
+- Chat auto-scrolling.
 
-\- Missing-model error handling.
+- Missing-model error handling.
 
-\- Offline operation in airplane mode.
+- Offline operation in airplane mode.
 
-\- Uncertainty handling and out-of-domain questions.
-
-
-
-\## Known Limitations
+- Uncertainty handling and out-of-domain questions.
 
 
 
-\- Model provisioning currently requires manual installation.
-
-\- Generated factual citations are not consistently reliable.
-
-\- Small language model capacity limits reasoning and response quality.
-
-\- Lexical retrieval may miss semantically related questions.
-
-\- Android support is currently limited to ARM64 devices running API 33 or later.
-
-\- Automatic inference-engine recovery is not implemented.
-
-\- Generation exception handling has not been independently fault-tested.
-
-\- Comprehensive automated tests and device compatibility benchmarks remain pending.
+## Known Limitations
 
 
 
-\## Future Improvements
+- Model provisioning currently requires manual installation.
+
+- Generated factual citations are not consistently reliable.
+
+- Small language model capacity limits reasoning and response quality.
+
+- Lexical retrieval may miss semantically related questions.
+
+- Android support is currently limited to ARM64 devices running API 33 or later.
+
+- Automatic inference-engine recovery is not implemented.
+
+- Generation exception handling has not been independently fault-tested.
+
+- Comprehensive automated tests and device compatibility benchmarks remain pending.
 
 
 
-\- Automatic model downloading and integrity verification.
-
-\- Semantic and hybrid retrieval.
-
-\- Improved citation reliability.
-
-\- Persistent conversation history.
-
-\- Automated testing and evaluation.
-
-\- Further inference optimization.
-
-\- Expanded verified local knowledge base.
+## Future Improvements
 
 
 
-\## Acknowledgements
+- Automatic model downloading and integrity verification.
+
+- Semantic and hybrid retrieval.
+
+- Improved citation reliability.
+
+- Persistent conversation history.
+
+- Automated testing and evaluation.
+
+- Further inference optimization.
+
+- Expanded verified local knowledge base.
 
 
 
-\- Qwen — base language model.
-
-\- llama.cpp — native language model inference.
-
-\- Android Jetpack — application architecture and UI development.
+## Acknowledgements
 
 
+- Qwen — base language model.
 
-\## Developer
+- llama.cpp — native language model inference.
 
-
-
-\*\*Saish Kelvekar\*\*
+- Android Jetpack — application architecture and UI development.
 
 
 
-GitHub: \[Saish-Kelvekar](https://github.com/Saish-Kelvekar)
+## Developer
+
+
+
+*\*Saish Kelvekar\*\*
+
+
+
+GitHub: [Saish-Kelvekar](https://github.com/Saish-Kelvekar)
 
 
 
