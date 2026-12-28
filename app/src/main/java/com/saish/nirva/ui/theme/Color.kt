@@ -2,10 +2,14 @@ package com.saish.nirva.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
-
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+val Background = Color(0xFF141815)
+val SecondarySurface = Color(0xFF222923)
+val CardSurface = Color(0xFF1C221D)
+val Accent = Color(0xFFB8C9A8)
+val PrimaryText = Color(0xFFEDECE2)
+val SecondaryText = Color(0xFFB6BFB1)
+val MutedText = Color(0xFF899684)
+val Border = Color(0xFF384139)
+val OnlineIndicator = Color(0xFF91C99A)
+val OnlineBackground = Color(0xFF24382A)
+val OfflineBackground = Color(0xFF30352B)

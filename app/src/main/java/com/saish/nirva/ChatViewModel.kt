@@ -115,7 +115,8 @@ class ChatViewModel(application: Application): AndroidViewModel(application){
 
                     _messages.value += ChatMessage(
                         text = "",
-                        isUser = false
+                        isUser = false,
+                        status = ReplyStatus.Streaming
                     )
 
                     val response = localModelEngine.generate(
@@ -133,16 +134,16 @@ class ChatViewModel(application: Application): AndroidViewModel(application){
                         }
                     )
 
-                    if (response.isBlank()) {
-                        val updatedMessages = _messages.value.toMutableList()
-
-                        updatedMessages[index] = ChatMessage(
+                    val updatedMessages = _messages.value.toMutableList()
+                    updatedMessages[index] = if (response.isBlank()) {
+                        updatedMessages[index].copy(
                             text = "I couldn't generate a response.",
-                            isUser = false
+                            status = ReplyStatus.Failed
                         )
-
-                        _messages.value = updatedMessages
+                    } else {
+                        updatedMessages[index].copy(status = ReplyStatus.Complete)
                     }
+                    _messages.value = updatedMessages
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -151,7 +152,8 @@ class ChatViewModel(application: Application): AndroidViewModel(application){
 
                 val errorMessage = ChatMessage(
                     text = "Unable to complete the response. Please restart NIRVA.",
-                    isUser = false
+                    isUser = false,
+                    status = ReplyStatus.Failed
                 )
 
                 val index = responseIndex
